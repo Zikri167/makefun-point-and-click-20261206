@@ -158,6 +158,9 @@ export function endingDialogue(state) {
   if (f.readMural) {
     lines.push(line('Bram', 'And you read the wall — wave, moon, shell — and pressed the stones in the keepers\u2019 own order.'));
   }
+  if (f.readBoard) {
+    lines.push(line('Bram', 'You even read my tide board, glyphs and all. A keeper reads the whole bay, Mira — you do.'));
+  }
   lines.push(line('Mira', 'The ship will see us now, Pak Bram. Karang Bay keeps its light.'));
   lines.push(line('Bram', 'Karang Bay keeps its keeper, Mira. That is the truer sentence.'));
   return lines;
@@ -171,12 +174,14 @@ export function hintText(state) {
   if (!f.metBram) return 'Pak Bram mends his net by the tide board. He will know why the Great Lantern went dark.';
   if (!has('hook') && !f.oilRetrieved) return 'Bram said a brass hook sleeps in the wooden crate. Start there.';
   if (!has('fish') && !f.sintaFed) return 'Sinta loves dried fish, and there is a barrel of it on the dock. A fish for a key — gull law.';
-  if (has('fish') && !f.sintaFed) return 'Now offer the dried fish to Sinta on her post. Watch her shiny prize drop.';
+  if (has('fish') && !f.sintaFed && !f.sintaBargain) return 'Sinta will inspect the fish before she trades — talk to her first, then offer it properly, fish in hand.';
+  if (has('fish') && !f.sintaFed) return 'Sinta has approved the fish. Now offer it properly: select the fish, then click her. Watch her shiny prize drop.';
   if (!f.oilRetrieved) return 'The oil can glints in the water by the crate. Select the brass hook, then click that water.';
   if (!f.drawerOpen) return 'The brass key opens the workbench drawer in the workshop. The wick is inside.';
   if (!has('matches') && !f.lanternLit) return 'Matches live on the supply shelf in the workshop. Search it.';
   if (!f.lanternLit) return 'Oil, wick, and a match. Use the workbench to fill, trim, and strike my lantern.';
-  if (!f.readMural) return 'My lantern burns. The tide cave mural can be read now — wave, moon, shell are carved there.';
+  if (!f.readMural && f.readBoard) return 'My lantern burns, and Bram\u2019s tide board scratched the same three glyphs. The cave mural will spell them out — wave, moon, shell.';
+  if (!f.readMural) return 'My lantern burns. The tide cave mural can be read now — wave, moon, shell are carved there. Bram\u2019s tide board scratches the same glyphs, if I want a second witness.';
   if (!f.gateOpen) return 'The mural\u2019s order: first the wave that carries, then the moon that pulls, last the shell that listens.';
   return 'The gate is open. Light the Great Lantern, and let the dawn find it burning.';
 }
@@ -190,11 +195,17 @@ export function itemExamineText(itemId, state) {
     case 'litLantern':
       return 'My lantern, lit and steady. Its light makes the dark behave — the cave mural can be read by it.';
     case 'hook':
-      return 'A brass boat hook, curved like a question. It reaches what fingers cannot — sunken cans, for instance.';
+      return f.oilRetrieved
+        ? 'The brass boat hook that lifted Bram\u2019s oil can out of the harbour. It has earned its place in the crate\u2019s tally of rescues.'
+        : 'A brass boat hook, curved like a question. It reaches what fingers cannot — sunken cans, for instance.';
     case 'fish':
-      return 'A dried fish, stiff as a bookmark and twice as fragrant. To a harbour gull, this is currency.';
+      return f.sintaBargain
+        ? 'A dried fish, stiff as a bookmark and twice as fragrant. Sinta has inspected it and approved — now I offer it properly, fish in hand.'
+        : 'A dried fish, stiff as a bookmark and twice as fragrant. To a harbour gull, this is currency.';
     case 'key':
-      return 'A small brass key, still warm from Sinta\u2019s beak. It fits a workbench drawer, if Bram\u2019s story holds.';
+      return f.drawerOpen
+        ? 'The brass key, its drawer opened and its wick freed. It can rest now — keys, like keepers, work best when they are needed.'
+        : 'A small brass key, still warm from Sinta\u2019s beak. It fits a workbench drawer, if Bram\u2019s story holds.';
     case 'oil':
       return 'The oil can, dented but sound, rescued from the harbour. It smells of lamps and second chances.';
     case 'wick':
@@ -210,20 +221,38 @@ export function itemExamineText(itemId, state) {
 
 /** Readable scenery: the tide board's poem and the mural's carved lore. */
 export function tideBoardText(state) {
+  const f = state.flags;
   const lines = [
     line('Narrator', 'The tide board, chalked in Bram\u2019s careful hand: "High water at dusk, low at the moon\u2019s turning. Ship due with the dawn — keep the light, keeper."'),
     line('Mira', 'Under the chalk, carved deep by keepers before me: "We are the ones who stay awake so the water can sleep."'),
+    line('Mira', 'And scratched small beneath the carving, three glyphs worn smooth by keepers\u2019 thumbs: a wave, a moon, a shell. Somebody read these the way I read weather.'),
   ];
-  if (state.flags.readMural) {
+  if (f.lanternLit && !f.readMural) {
+    lines.push(line('Mira', 'Wave, moon, shell — the same three the cave wall is said to hold. My lantern burns now. The mural can spell out what the board only scratches.'));
+  }
+  if (f.readMural) {
     lines.push(line('Mira', 'Wave, moon, shell. The board, the mural, the whole bay speaks one language: the tide\u2019s.'));
   }
   return lines;
 }
 
-export function muralText() {
-  return [
+export function muralText(state) {
+  const f = state.flags;
+  const lines = [
     line('Mira', 'By lantern light the carving wakes: a wave, a moon, a shell — and under them, the keepers\u2019 verse.'),
     line('Narrator', '"First the wave that carries, then the moon that pulls, last the shell that listens. Press in the tide\u2019s order, and the gate shall open."'),
     line('Mira', 'Wave, moon, shell. Even the cave is a keeper, holding its light behind a riddle of the tide.'),
+  ];
+  if (f.readBoard) {
+    lines.push(line('Mira', 'The board\u2019s three scratched glyphs, spelled out at last. Bram chalks the tide; the cave keeps its grammar.'));
+  }
+  return lines;
+}
+
+/** A second reading of the mural: the first keeper's name, worn into the stone. */
+export function muralLoreText() {
+  return [
+    line('Mira', 'Below the verse, smaller: a name worn soft by a hundred thumbs. "Sari, first keeper, who taught the stones to listen."'),
+    line('Mira', 'Wave, moon, shell — and under them all, a woman who stayed awake so the water could sleep. I am in good company.'),
   ];
 }

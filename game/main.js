@@ -292,7 +292,7 @@ function drawFrame(t) {
   else drawCaveScene(ctx, state, t, miraX);
 
   if (state.scene === 'dock') {
-    drawSinta(ctx, 926, 412, t, !state.flags.sintaFed);
+    drawSinta(ctx, 926, 402, t, !state.flags.sintaFed);
   }
   if (bramVisible()) {
     const bx = bramX();
@@ -301,7 +301,7 @@ function drawFrame(t) {
   drawMira(ctx, miraX, scene.floorY, miraFacing, walkPhase, state.flags.lanternLit);
 
   drawHotspotHints(ctx, state.scene, state, t, hoveredHotspot ? hoveredHotspot.id : null, shotMode,
-    (h) => chipLabelFor(h, null));
+    (h) => shotLabelFor(h));
 }
 
 let lastTimestamp = 0;
@@ -339,6 +339,17 @@ function resetGame() {
   refreshChip();
 }
 
+/** Screenshot labels speak in the state's tense: after the lighting, Sinta is thanked, not traded with. */
+function shotLabelFor(h) {
+  if (state.flags.bigLit) {
+    if (h.id === 'sinta') return 'Thank Sinta the Gull';
+    if (h.id === 'bigLantern') return 'Great Lantern — Lit';
+    if (h.id === 'bram') return 'Talk to Pak Bram';
+    if (h.id === 'waterOil') return 'Look at the Bay';
+  }
+  return chipLabelFor(h, null);
+}
+
 /** Deterministic poses for the four screenshots: frozen phase, staged state, visible dialogue. */
 function setupShot(name) {
   started = true;
@@ -348,49 +359,58 @@ function setupShot(name) {
   if (name === 'workshop') {
     state.scene = 'workshop';
     state.flags.metBram = true;
+    state.flags.sintaBargain = true;
     state.flags.sintaFed = true;
     state.flags.oilRetrieved = true;
     state.flags.drawerOpen = true;
-    state.inventory = ['key', 'wick', 'lantern'];
-    miraX = 428;
+    state.flags.readBoard = true;
+    state.inventory = ['key', 'oil', 'wick', 'matches', 'lantern'];
+    miraX = 300;
     miraTargetX = miraX;
     miraFacing = 1;
-    showDialogue([line('Mira', 'The wick, at last. Oil, wick, and a match — then my lantern breathes again.')], [], null);
+    showDialogue([line('Mira', 'Oil, wick, and a match — the whole recipe in my satchel. Fill, trim, strike, and my lantern breathes again.')], [], null);
   } else if (name === 'cave') {
     state.scene = 'cave';
     state.flags.metBram = true;
+    state.flags.sintaBargain = true;
     state.flags.sintaFed = true;
     state.flags.oilRetrieved = true;
     state.flags.drawerOpen = true;
     state.flags.lanternLit = true;
+    state.flags.readBoard = true;
     state.flags.readMural = true;
-    state.inventory = ['litLantern', 'oil'];
-    miraX = 500;
+    state.inventory = ['litLantern', 'key'];
+    miraX = 894;
     miraTargetX = miraX;
-    miraFacing = 1;
+    miraFacing = -1;
     showDialogue([line('Mira', 'Wave that carries... moon that pulls... shell that listens. The stones want the tide\u2019s order.')], [], null);
   } else if (name === 'ending') {
-    state.scene = 'cave';
+    // dawn on the dock: the Great Lantern's beam on the water, the ship coming home,
+    // and everyone who untied the knot gathered to watch it arrive
+    state.scene = 'dock';
     state.flags.metBram = true;
+    state.flags.sintaBargain = true;
     state.flags.sintaFed = true;
     state.flags.oilRetrieved = true;
     state.flags.drawerOpen = true;
     state.flags.lanternLit = true;
+    state.flags.readBoard = true;
     state.flags.readMural = true;
     state.flags.gateOpen = true;
     state.flags.bigLit = true;
     state.flags.finished = true;
     state.stoneProgress = 3;
-    state.inventory = ['litLantern'];
-    miraX = 872;
+    state.inventory = ['litLantern', 'key'];
+    miraX = 598;
     miraTargetX = miraX;
     miraFacing = 1;
-    showDialogue([line('Bram', 'Karang Bay keeps its keeper, Mira. That is the truer sentence.')], [], null);
+    showDialogue([line('Bram', 'There she is, Mira — the dawn ship, steering by your light. Wave, moon, shell... and home.')], [], null);
   } else {
     state.scene = 'dock';
     state.flags.metBram = true;
+    state.flags.readBoard = true;
     state.inventory = ['hook', 'fish'];
-    miraX = 665;
+    miraX = 640;
     miraTargetX = miraX;
     miraFacing = 1;
     showDialogue([line('Bram', 'The oil slipped by the crate, Mira — and Sinta\u2019s got my drawer key. A dried fish would trade it back.')], [], null);

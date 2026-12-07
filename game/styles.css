@@ -298,19 +298,31 @@ body {
   color: #d9cda9;
 }
 
-/* Screenshot poses keep the dialogue compact so the characters stay in frame. */
+/* Screenshot poses keep the dialogue a slim strip along the bottom, so the cast, the tide
+   stones and every hotspot label stay whole above it. */
 body.shot #dialogue {
-  bottom: 96px;
-  min-height: 84px;
-  padding: 8px 16px 12px 16px;
+  left: 190px;
+  right: 190px;
+  bottom: 100px;
+  min-height: 58px;
+  padding: 6px 16px 8px 16px;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
 }
 
 body.shot #dialogue-text {
-  font-size: 17.5px;
+  font-size: 16px;
+  line-height: 1.25;
 }
 
 body.shot #dialogue-speaker {
-  font-size: 15px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+body.shot #hud-objective {
+  font-size: 15.5px;
 }
 
 #selftest-output {

@@ -6,7 +6,7 @@
 // solution that passes in play. Every wrong move answers gently and points at the right thread —
 // Karang Bay has no dead ends.
 
-import { bramConversation, bramChoiceReply, endingDialogue, itemExamineText, line, muralText, tideBoardText } from './dialogue.js';
+import { bramConversation, bramChoiceReply, endingDialogue, itemExamineText, line, muralLoreText, muralText, tideBoardText } from './dialogue.js';
 
 export const ITEMS = {
   lantern: { id: 'lantern', name: "Mira's Lantern" },
@@ -32,10 +32,12 @@ export function createGameState() {
     stoneProgress: 0,
     flags: {
       metBram: false,
+      sintaBargain: false,
       sintaFed: false,
       oilRetrieved: false,
       drawerOpen: false,
       lanternLit: false,
+      readBoard: false,
       readMural: false,
       gateOpen: false,
       bigLit: false,
@@ -66,6 +68,7 @@ export function objectiveText(state) {
   if (!f.oilRetrieved) return 'Objective: hook the oil can out of the water by the crate.';
   if (!f.drawerOpen) return 'Objective: open the workbench drawer with the brass key.';
   if (!f.lanternLit) return 'Objective: light Mira\u2019s lantern — oil, wick, and a match at the workbench.';
+  if (!f.readMural && f.readBoard) return 'Objective: read the tide cave mural — the board\u2019s glyphs point the way.';
   if (!f.readMural) return 'Objective: read the tide cave mural by lantern light.';
   if (!f.gateOpen) return 'Objective: press the tide stones in the mural\u2019s order.';
   return 'Objective: light the Great Lantern before dawn.';
@@ -87,7 +90,7 @@ export function answerBramChoice(state, choiceId) {
   return result(bramChoiceReply(state, choiceId));
 }
 
-/** Sinta the gull: a fish trades for the key; anything else is gull commentary. */
+/** Sinta the gull: a two-step bargain — she inspects the fish first, then trades for the key. */
 function talkToSinta(state, itemId) {
   const f = state.flags;
   if (f.sintaFed) {
@@ -96,7 +99,15 @@ function talkToSinta(state, itemId) {
       line('Mira', 'Sinta approves of me now. Or of fish in general. With gulls, the two are the same.'),
     ], { sound: 'gull' });
   }
-  if (itemId === 'fish' || (itemId === null && hasItem(state, 'fish'))) {
+  if (itemId === null && hasItem(state, 'fish') && !f.sintaBargain) {
+    f.sintaBargain = true;
+    return result([
+      line('Sinta', 'Kree? Kree-kree-kree.'),
+      line('Mira', 'Sinta leans down, inspects the fish in my satchel, and pronounces it acceptable — but gull law wants a proper offering.'),
+      line('Mira', 'Fine. Fish in hand, held high, like a treaty. Click the fish, then click her. Gull diplomacy.'),
+    ], { sound: 'gull' });
+  }
+  if (itemId === 'fish' || (itemId === null && hasItem(state, 'fish') && f.sintaBargain)) {
     removeItem(state, 'fish');
     addItem(state, 'key');
     f.sintaFed = true;
@@ -110,7 +121,9 @@ function talkToSinta(state, itemId) {
   if (itemId) {
     return result([
       line('Sinta', 'Kree?'),
-      line('Mira', 'Sinta inspects my offering and finds it insufficiently fish. Dried fish, Bram said. The barrel on the dock.'),
+      line('Mira', f.sintaBargain
+        ? 'Sinta has already approved a fish, and only a fish will do now. Select the dried fish, then click her — gull law is gull law.'
+        : 'Sinta inspects my offering and finds it insufficiently fish. Dried fish, Bram said. The barrel on the dock.'),
     ], { sound: 'gull' });
   }
   return result([
@@ -183,7 +196,9 @@ export function pressStone(state, stoneId) {
   if (!f.readMural) {
     return result([
       line('Narrator', `The ${STONE_NAMES[stoneId]} hums under Mira\u2019s palm, patient as the tide.`),
-      line('Mira', 'They want an order I do not know yet. The mural knows. Read the wall first — by lantern light.'),
+      line('Mira', f.readBoard
+        ? 'Three glyphs, like the board\u2019s scratches — but scratches are not an order. The mural spells it out. Read the wall first, by lantern light.'
+        : 'They want an order I do not know yet. The mural knows. Read the wall first — by lantern light.'),
     ], { sound: 'stone' });
   }
   const expected = STONE_ORDER[state.stoneProgress];
@@ -245,7 +260,10 @@ export function interact(state, hotspotId, itemId = null) {
           line('Mira', 'This reaches what fingers cannot. Sunken oil cans, for instance.'),
         ], { sound: 'chime' });
       }
-      return result([line('Mira', 'Rope coils and the smell of tar. The crate has given what it had to give.')]);
+      return result([
+        line('Mira', 'Rope coils and the smell of tar. The crate has given what it had to give.'),
+        line('Mira', 'Inside the lid, a tally scratched by keepers: hooks lent, cans rescued, one very patient gull. Tonight I add a line.'),
+      ]);
     }
     case 'barrel': {
       if (!hasItem(state, 'fish') && !f.sintaFed) {
@@ -265,12 +283,18 @@ export function interact(state, hotspotId, itemId = null) {
           line('Mira', 'There. Low in the water. Whatever Bram dropped, it is still down there waiting for a hook.'),
         ]);
       }
-      return result([line('Mira', 'The boat settles back, content. Its rope has told its one story tonight.')]);
+      return result([
+        line('Mira', 'The boat settles back, content. Its rope has told its one story tonight.'),
+        line('Mira', 'Bram\u2019s boat, older than both of us and twice as stubborn. It will carry him out at dawn, light or no light — but tonight, light.'),
+      ]);
     }
     case 'waterOil':
       return useWaterByCrate(state, itemId);
-    case 'tideboard':
-      return result(tideBoardText(state));
+    case 'tideboard': {
+      const lines = tideBoardText(state);
+      f.readBoard = true;
+      return result(lines);
+    }
     case 'workshopDoor':
       state.scene = 'workshop';
       return result([line('Mira', 'The workshop smells of oil and warm wood. Home, of a working kind.')], { sceneChange: 'workshop' });
@@ -307,7 +331,10 @@ export function interact(state, hotspotId, itemId = null) {
           line('Mira', 'Jars of lampblack, spare glass, twine — and a matchbox, dry and rattling. Small beginnings.'),
         ], { sound: 'chime' });
       }
-      return result([line('Mira', 'Jars, glass, twine, and the good smell of a kept workshop. The shelf has given its gift.')]);
+      return result([
+        line('Mira', 'Jars, glass, twine, and the good smell of a kept workshop. The shelf has given its gift.'),
+        line('Mira', 'Every jar labelled in a different keeper\u2019s hand. A hundred years of small, necessary things, kept dry.'),
+      ]);
     }
     case 'benchLantern': {
       return result([line('Mira', itemExamineText(f.lanternLit ? 'litLantern' : 'lantern', state))]);
@@ -330,11 +357,16 @@ export function interact(state, hotspotId, itemId = null) {
       if (!f.lanternLit) {
         return result([
           line('Mira', 'Carvings crowd the wall, but in this dark they are only shadows of shadows.'),
-          line('Mira', 'I need my lantern lit to read this. Oil, wick, and a match — the workbench recipe.'),
+          line('Mira', f.readBoard
+            ? 'The board\u2019s glyphs are up there somewhere, I can feel it. I need my lantern lit to read them — oil, wick, and a match.'
+            : 'I need my lantern lit to read this. Oil, wick, and a match — the workbench recipe.'),
         ]);
       }
+      if (f.readMural) {
+        return result(muralLoreText());
+      }
       f.readMural = true;
-      return result(muralText());
+      return result(muralText(state));
     }
     case 'stoneWave':
     case 'stoneMoon':

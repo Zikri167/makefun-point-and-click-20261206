@@ -5,7 +5,7 @@
 // the gentle failure paths: a locked drawer stays locked, a wrong stone resets, the mural is
 // dark without a lit lantern. The last word is PASS only when the Great Lantern burns.
 
-import { createGameState, hasItem, interact } from './puzzles.js';
+import { createGameState, examineItem, hasItem, interact } from './puzzles.js';
 
 /** Run the full solution; returns the report lines and whether every check held. */
 export function runSelftest() {
@@ -37,13 +37,26 @@ export function runSelftest() {
   const talk = interact(state, 'bram');
   check('Bram explains the oil and the key', state.flags.metBram && talk.choices.length >= 2);
 
+  // The tide board scratches the mural's three glyphs — a second witness, read early.
+  const board = interact(state, 'tideboard');
+  check('tide board teaches the three glyphs', state.flags.readBoard
+    && board.lines.some((l) => l.text.includes('glyphs')));
+
   interact(state, 'crate');
   check('crate gives the brass hook', hasItem(state, 'hook'));
+  const crateAgain = interact(state, 'crate');
+  check('crate lore rewards a second search', crateAgain.lines.some((l) => l.text.includes('tally')));
   interact(state, 'barrel');
   check('barrel gives a dried fish', hasItem(state, 'fish'));
 
   interact(state, 'waterOil');
   check('hook retrieves the oil can from the water', hasItem(state, 'oil') && state.flags.oilRetrieved);
+  check('hook examine remembers the rescue', examineItem(state, 'hook').lines[0].text.includes('oil can'));
+
+  // Sinta's bargain is two-step: she inspects the fish before she will trade.
+  interact(state, 'sinta');
+  check('Sinta inspects the fish before trading', state.flags.sintaBargain && hasItem(state, 'fish') && !hasItem(state, 'key'));
+  check('fish examine knows the bargain', examineItem(state, 'fish').lines[0].text.includes('inspected'));
 
   interact(state, 'sinta', 'fish');
   check('fish trades for the brass key', hasItem(state, 'key') && state.flags.sintaFed && !hasItem(state, 'fish'));
@@ -58,8 +71,11 @@ export function runSelftest() {
 
   interact(state, 'exitDoor');
   interact(state, 'cavePath');
-  interact(state, 'mural');
+  const mural = interact(state, 'mural');
   check('lit lantern makes the mural readable', state.flags.readMural);
+  check('mural answers the tide board', mural.lines.some((l) => l.text.includes('board')));
+  const muralAgain = interact(state, 'mural');
+  check('second mural reading finds the first keeper', muralAgain.lines.some((l) => l.text.includes('first keeper')));
 
   // A wrong stone resets gently, then the mural's order opens the gate.
   interact(state, 'stoneMoon');
@@ -76,6 +92,7 @@ export function runSelftest() {
     finale.lines.some((l) => l.text.includes('dried fish'))
     && finale.lines.some((l) => l.text.includes('hooked'))
     && finale.lines.some((l) => l.text.includes('wave, moon, shell')));
+  check('ending remembers the tide board', finale.lines.some((l) => l.text.includes('tide board')));
   check('steps were counted', state.steps > 10);
 
   lines.push(allOk ? 'PASS' : 'FAIL');
