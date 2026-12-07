@@ -1,68 +1,93 @@
-// scenes.js — the three places of Karang Bay and everything Mira can touch in them.
+// scenes.js — the four places of the last post office, and everything Wren can touch in them.
 //
-// Each hotspot is a rectangle on the 1280x720 stage, the verb the smart cursor shows for it, the
-// name the chip prints, the x where Mira stands to act on it, and the anchor (labelCx, labelTop)
-// where its screenshot label sits. The anchors are hand-placed so no two labels overlap and every
-// label rests beside the thing it names, clear of the dialogue strip along the bottom. art.js
-// paints the props at these same coordinates, so what glitters is what can be clicked.
+// A hotspot is a rectangle on the 1280x720 stage: the verb the cursor chip shows, the name it
+// prints, the x where Wren stands to act, and the anchor (labelCx, labelTop) where the painted
+// label plaque sits in screenshots. Anchors are placed by hand beside their objects so no two
+// plaques overlap and none is clipped by the dialogue strip along the bottom. art.js paints the
+// props at these same coordinates, so what the eye finds is what the hand can click.
 
 export const STAGE_WIDTH = 1280;
 export const STAGE_HEIGHT = 720;
 
 export const SCENES = {
-  dock: {
-    id: 'dock',
-    title: 'Karang Bay Dock',
+  cliff: {
+    id: 'cliff',
+    title: 'Cliff-Top Post Office',
     floorY: 548,
     walkMinX: 70,
-    walkMaxX: 1210,
-    entryX: { start: 520, fromWorkshop: 1105, fromCave: 150 },
+    walkMaxX: 1215,
+    entryX: { start: 790, fromSorting: 380, fromDock: 1160 },
   },
-  workshop: {
-    id: 'workshop',
-    title: 'The Lantern Workshop',
+  sorting: {
+    id: 'sorting',
+    title: 'The Sorting Room',
     floorY: 550,
     walkMinX: 90,
     walkMaxX: 1190,
-    entryX: { fromDock: 170 },
+    entryX: { fromCliff: 130 },
   },
-  cave: {
-    id: 'cave',
-    title: 'The Tide Cave',
+  dock: {
+    id: 'dock',
+    title: 'The Balloon Dock',
     floorY: 550,
-    walkMinX: 90,
-    walkMaxX: 1140,
-    entryX: { fromDock: 170 },
+    walkMinX: 70,
+    walkMaxX: 1210,
+    entryX: { fromCliff: 120 },
+  },
+  ending: {
+    id: 'ending',
+    title: 'Dawn Ascent',
+    floorY: 550,
+    walkMinX: 600,
+    walkMaxX: 700,
+    entryX: { fromDock: 650 },
   },
 };
 
 export const HOTSPOTS = [
-  // ---- the dock at dusk ----
-  { id: 'bram', scene: 'dock', x: 726, y: 360, w: 100, h: 188, verb: 'Talk to', name: 'Pak Bram', standX: 668, labelCx: 800, labelTop: 314 },
-  { id: 'crate', scene: 'dock', x: 424, y: 454, w: 102, h: 82, verb: 'Search', name: 'Wooden Crate', standX: 474, labelCx: 475, labelTop: 428 },
-  { id: 'tideboard', scene: 'dock', x: 652, y: 358, w: 94, h: 156, verb: 'Read', name: 'Tide Board', standX: 640, labelCx: 638, labelTop: 328 },
-  { id: 'barrel', scene: 'dock', x: 554, y: 450, w: 66, h: 88, verb: 'Open', name: 'Barrel', standX: 586, labelCx: 520, labelTop: 500 },
-  { id: 'sinta', scene: 'dock', x: 884, y: 380, w: 84, h: 134, verb: 'Talk to', name: 'Sinta the Gull', standX: 846, labelCx: 926, labelTop: 344 },
-  { id: 'rope', scene: 'dock', x: 284, y: 452, w: 94, h: 62, verb: 'Pull', name: 'Boat Rope', standX: 326, labelCx: 298, labelTop: 402 },
-  { id: 'waterOil', scene: 'dock', x: 388, y: 418, w: 152, h: 44, verb: 'Look at', name: 'Water by the Crate', standX: 462, labelCx: 464, labelTop: 362 },
-  { id: 'workshopDoor', scene: 'dock', x: 1058, y: 338, w: 112, h: 224, verb: 'Enter', name: 'Lantern Workshop', standX: 1102, labelCx: 1114, labelTop: 296 },
-  { id: 'cavePath', scene: 'dock', x: 14, y: 518, w: 134, h: 144, verb: 'Go to', name: 'Path to Tide Cave', standX: 126, labelCx: 92, labelTop: 474 },
+  // ---- the cliff top at dusk (the cover) ----
+  { id: 'balloonView', scene: 'cliff', x: 1005, y: 55, w: 265, h: 280, verb: 'Examine', name: 'Mail Balloon', standX: 1060, labelCx: 992, labelTop: 104 },
+  { id: 'tomas', scene: 'cliff', x: 902, y: 300, w: 112, h: 248, verb: 'Talk to', name: 'Old Tomas', standX: 858, labelCx: 958, labelTop: 254 },
+  { id: 'dockPath', scene: 'cliff', x: 1130, y: 424, w: 138, h: 136, verb: 'Go to', name: 'Balloon Dock', standX: 1152, labelCx: 1198, labelTop: 378 },
+  { id: 'cart', scene: 'cliff', x: 566, y: 446, w: 170, h: 102, verb: 'Search', name: 'Parcel Cart', standX: 650, labelCx: 651, labelTop: 402 },
+  { id: 'signpost', scene: 'cliff', x: 476, y: 266, w: 66, h: 214, verb: 'Examine', name: 'Signpost', standX: 500, labelCx: 509, labelTop: 220 },
+  { id: 'postmark', scene: 'cliff', x: 394, y: 460, w: 78, h: 88, verb: 'Talk to', name: 'Postmark', standX: 478, labelCx: 433, labelTop: 418 },
+  { id: 'officeDoor', scene: 'cliff', x: 316, y: 328, w: 94, h: 220, verb: 'Enter', name: 'Post Office', standX: 364, labelCx: 363, labelTop: 148 },
+  { id: 'officeWindow', scene: 'cliff', x: 128, y: 252, w: 112, h: 108, verb: 'Look through', name: 'Office Window', standX: 184, labelCx: 184, labelTop: 206 },
 
-  // ---- the lantern workshop ----
-  { id: 'drawer', scene: 'workshop', x: 518, y: 462, w: 194, h: 68, verb: 'Open', name: 'Workbench Drawer', standX: 606, labelCx: 824, labelTop: 476 },
-  { id: 'shelf', scene: 'workshop', x: 138, y: 172, w: 314, h: 134, verb: 'Search', name: 'Supply Shelf', standX: 292, labelCx: 295, labelTop: 118 },
-  { id: 'benchLantern', scene: 'workshop', x: 618, y: 356, w: 64, h: 68, verb: 'Examine', name: "Mira's Lantern", standX: 648, labelCx: 650, labelTop: 312 },
-  { id: 'workbench', scene: 'workshop', x: 338, y: 420, w: 604, h: 46, verb: 'Use', name: 'Workbench', standX: 640, labelCx: 438, labelTop: 362 },
-  { id: 'window', scene: 'workshop', x: 948, y: 112, w: 234, h: 194, verb: 'Look out', name: 'Workshop Window', standX: 1024, labelCx: 1065, labelTop: 70 },
-  { id: 'exitDoor', scene: 'workshop', x: 34, y: 292, w: 118, h: 272, verb: 'Leave by', name: 'Door to the Dock', standX: 124, labelCx: 94, labelTop: 252 },
+  // ---- the sorting room ----
+  { id: 'holeWave', scene: 'sorting', x: 104, y: 150, w: 122, h: 242, verb: 'Sort into', name: 'Wave Holes', standX: 165, labelCx: 165, labelTop: 106, labelText: 'Wave Holes' },
+  { id: 'holeMoon', scene: 'sorting', x: 234, y: 150, w: 122, h: 242, verb: 'Sort into', name: 'Moon Holes', standX: 295, labelCx: 295, labelTop: 106, labelText: 'Moon Holes' },
+  { id: 'holeShell', scene: 'sorting', x: 364, y: 150, w: 122, h: 242, verb: 'Sort into', name: 'Shell Holes', standX: 425, labelCx: 425, labelTop: 106, labelText: 'Shell Holes' },
+  { id: 'holeStar', scene: 'sorting', x: 494, y: 150, w: 122, h: 242, verb: 'Sort into', name: 'Star Holes', standX: 555, labelCx: 555, labelTop: 106, labelText: 'Star Holes' },
+  { id: 'chart', scene: 'sorting', x: 668, y: 126, w: 212, h: 192, verb: 'Read', name: 'Glyph Chart', standX: 772, labelCx: 774, labelTop: 82 },
+  { id: 'shelf', scene: 'sorting', x: 668, y: 354, w: 212, h: 92, verb: 'Search', name: 'Supply Shelf', standX: 772, labelCx: 774, labelTop: 316 },
+  { id: 'letterWave', scene: 'sorting', x: 316, y: 428, w: 64, h: 46, verb: 'Pick up', name: 'Wave Letter', standX: 348, labelCx: 348, labelTop: 392, labelText: 'Wave Letter' },
+  { id: 'letterMoon', scene: 'sorting', x: 448, y: 428, w: 64, h: 46, verb: 'Pick up', name: 'Moon Letter', standX: 480, labelCx: 480, labelTop: 392, labelText: 'Moon Letter' },
+  { id: 'letterStar', scene: 'sorting', x: 580, y: 428, w: 64, h: 46, verb: 'Pick up', name: 'Star Letter', standX: 612, labelCx: 612, labelTop: 392, labelText: 'Star Letter' },
+  { id: 'sacks', scene: 'sorting', x: 118, y: 458, w: 132, h: 92, verb: 'Search', name: 'Mail Sacks', standX: 184, labelCx: 184, labelTop: 420 },
+  { id: 'ghost', scene: 'sorting', x: 1016, y: 296, w: 118, h: 140, verb: 'Talk to', name: 'Ghost Customer', standX: 1002, labelCx: 1075, labelTop: 254 },
+  { id: 'counter', scene: 'sorting', x: 940, y: 430, w: 302, h: 122, verb: 'Examine', name: 'Counter', standX: 1010, labelCx: null, labelTop: null },
+  { id: 'spectacles', scene: 'sorting', x: 958, y: 496, w: 74, h: 44, verb: 'Pick up', name: 'Spectacles', standX: 992, labelCx: 995, labelTop: 460 },
+  { id: 'catSorting', scene: 'sorting', x: 868, y: 468, w: 72, h: 82, verb: 'Talk to', name: 'Postmark', standX: 906, labelCx: 904, labelTop: 428 },
+  { id: 'sortingExit', scene: 'sorting', x: 14, y: 298, w: 86, h: 252, verb: 'Leave to', name: 'the Cliff', standX: 112, labelCx: 62, labelTop: 260 },
 
-  // ---- the tide cave ----
-  { id: 'mural', scene: 'cave', x: 298, y: 148, w: 404, h: 234, verb: 'Read', name: 'Tide Mural', standX: 500, labelCx: 500, labelTop: 104 },
-  { id: 'stoneWave', scene: 'cave', x: 352, y: 428, w: 108, h: 94, verb: 'Press', name: 'Wave Stone', standX: 406, labelCx: 406, labelTop: 388 },
-  { id: 'stoneMoon', scene: 'cave', x: 540, y: 446, w: 108, h: 94, verb: 'Press', name: 'Moon Stone', standX: 594, labelCx: 594, labelTop: 404 },
-  { id: 'stoneShell', scene: 'cave', x: 728, y: 428, w: 108, h: 94, verb: 'Press', name: 'Shell Stone', standX: 782, labelCx: 782, labelTop: 388 },
-  { id: 'bigLantern', scene: 'cave', x: 998, y: 246, w: 154, h: 246, verb: 'Light', name: 'Great Lantern', standX: 958, labelCx: 1075, labelTop: 204 },
-  { id: 'caveExit', scene: 'cave', x: 24, y: 408, w: 112, h: 204, verb: 'Leave by', name: 'Cave Mouth', standX: 132, labelCx: 88, labelTop: 350 },
+  // ---- the balloon dock ----
+  { id: 'burner', scene: 'dock', x: 728, y: 288, w: 92, h: 122, verb: 'Examine', name: 'Burner', standX: 698, labelCx: 774, labelTop: 242 },
+  { id: 'basket', scene: 'dock', x: 648, y: 408, w: 244, h: 134, verb: 'Board', name: 'Balloon Basket', standX: 770, labelCx: 808, labelTop: 366 },
+  { id: 'ribbonGold', scene: 'dock', x: 438, y: 248, w: 74, h: 124, verb: 'Read', name: 'Gold Ribbon', standX: 475, labelCx: 475, labelTop: 208 },
+  { id: 'ribbonRed', scene: 'dock', x: 218, y: 248, w: 74, h: 124, verb: 'Read', name: 'Red Ribbon', standX: 255, labelCx: 255, labelTop: 208 },
+  { id: 'ribbonTeal', scene: 'dock', x: 978, y: 248, w: 74, h: 124, verb: 'Read', name: 'Teal Ribbon', standX: 1015, labelCx: 1015, labelTop: 208 },
+  { id: 'crate', scene: 'dock', x: 118, y: 458, w: 124, h: 92, verb: 'Search', name: 'Dock Crate', standX: 180, labelCx: 180, labelTop: 418 },
+  { id: 'winch', scene: 'dock', x: 1078, y: 438, w: 112, h: 112, verb: 'Examine', name: 'Mooring Winch', standX: 1134, labelCx: 1134, labelTop: 398 },
+  { id: 'islets', scene: 'dock', x: 1048, y: 116, w: 186, h: 92, verb: 'Look at', name: 'Far Isles', standX: 1140, labelCx: 1141, labelTop: 78 },
+  { id: 'dockExit', scene: 'dock', x: 6, y: 428, w: 92, h: 132, verb: 'Back to', name: 'the Office', standX: 84, labelCx: 58, labelTop: 386 },
+
+  // ---- dawn ascent (post-completion) ----
+  { id: 'deliveredLetter', scene: 'ending', x: 816, y: 196, w: 96, h: 74, verb: 'Examine', name: 'Delivered Letter', standX: 864, labelCx: 864, labelTop: 154 },
+  { id: 'basketEnding', scene: 'ending', x: 518, y: 326, w: 264, h: 164, verb: 'Look at', name: 'Wren & Postmark', standX: 650, labelCx: 650, labelTop: 288 },
+  { id: 'dawnSky', scene: 'ending', x: 110, y: 86, w: 320, h: 170, verb: 'Watch', name: 'the Dawn', standX: 270, labelCx: 270, labelTop: 58 },
+  { id: 'islesEnding', scene: 'ending', x: 976, y: 296, w: 224, h: 124, verb: 'Look at', name: 'Far Isles', standX: 1088, labelCx: 1088, labelTop: 258 },
 ];
 
 /** Every hotspot that belongs to one scene, in click-priority order (first match wins). */

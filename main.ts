@@ -1,4 +1,4 @@
-// The Lantern Keeper of Karang Bay — hand-in program for make.fun (Node 22, standard library only).
+// The Post Office at the End of the World — hand-in program for make.fun (Node 22, standard library only).
 //
 // The playable game lives beside this file in game/ (static files a desktop browser loads offline:
 // index.html plus its ES modules, no library, no network request) and its renders in screenshots/.
@@ -45,11 +45,11 @@ function writeEntryDossier(): void {
 try {
   copyEntryFolders();
   writeEntryDossier();
-  console.log('Lantern Keeper hand-in complete: game/, screenshots/ and dossier.json are in the output directory.');
+  console.log('Post Office hand-in complete: game/, screenshots/ and dossier.json are in the output directory.');
 } catch (err) {
   if (err instanceof DossierError) {
     const limitNote = err.limit === null ? 'the entry itself' : `cap ${err.limit}`;
-    console.error(`Lantern Keeper hand-in refused (${limitNote}): ${err.message}`);
+    console.error(`Post Office hand-in refused (${limitNote}): ${err.message}`);
     console.error('No dossier.json was written. Fix the named file or bring it under the named cap, then run node main.ts again.');
     console.error('Caps for this entry: dossier text 163840 bytes, at most 4 screenshots of 262144 bytes each, game/ at most 993 entries and 50331648 bytes, paths at most 1000 bytes.');
     process.exitCode = 1;

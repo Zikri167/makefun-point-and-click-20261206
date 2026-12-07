@@ -1,145 +1,135 @@
-// audio.js — Karang Bay heard, not sampled: every sound is synthesized with WebAudio.
+// audio.js — the end of the world heard, not sampled: every sound is synthesized.
 //
-// Waves are filtered noise breathing on a slow LFO, Sinta cries in two falling chirps, pickups
-// chime, stones thud deep, the lantern hisses as it catches, and the ending rings a harbour bell.
-// Audio starts on the first user gesture, as browsers require, and M silences the whole bay.
+// A soft wind of filtered noise breathes under the cliff scenes, pickups blip, dialogue
+// advances tick, puzzles chime, and the burner whooshes when she wakes. No audio files, no
+// network — one AudioContext, created on the first user gesture, mutable with M.
 
-let audioContext = null;
+let audioCtx = null;
 let masterGain = null;
-let wavesStarted = false;
 let muted = false;
+let windStarted = false;
 
-/** Create the context on the first gesture and start the waves. Safe to call repeatedly. */
 export function ensureAudio() {
-  if (audioContext) {
-    if (audioContext.state === 'suspended') audioContext.resume();
-    return;
+  if (audioCtx) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
   }
   const Ctor = window.AudioContext || window.webkitAudioContext;
-  if (!Ctor) return;
-  audioContext = new Ctor();
-  masterGain = audioContext.createGain();
-  masterGain.gain.value = muted ? 0 : 0.9;
-  masterGain.connect(audioContext.destination);
-  startWaves();
+  if (!Ctor) return null;
+  audioCtx = new Ctor();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = muted ? 0 : 0.5;
+  masterGain.connect(audioCtx.destination);
+  startWind();
+  return audioCtx;
 }
 
 export function isMuted() {
   return muted;
 }
 
-/** Mute or unmute the whole bay; returns the new muted state. */
 export function toggleMute() {
   muted = !muted;
-  if (masterGain) masterGain.gain.value = muted ? 0 : 0.9;
+  if (masterGain) masterGain.gain.value = muted ? 0 : 0.5;
   return muted;
 }
 
-/** The harbour's breathing: looped noise through a low-pass filter on a slow swell. */
-function startWaves() {
-  if (!audioContext || wavesStarted) return;
-  wavesStarted = true;
-  const length = audioContext.sampleRate * 3;
-  const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+function startWind() {
+  if (!audioCtx || windStarted) return;
+  windStarted = true;
+  const len = audioCtx.sampleRate * 2;
+  const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < length; i++) {
-    const white = Math.random() * 2 - 1;
-    last = last * 0.96 + white * 0.04;
-    data[i] = last * 3.2;
-  }
-  const source = audioContext.createBufferSource();
-  source.buffer = buffer;
-  source.loop = true;
-  const filter = audioContext.createBiquadFilter();
+  for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+  const filter = audioCtx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.value = 420;
-  const swell = audioContext.createGain();
-  swell.gain.value = 0.16;
-  const lfo = audioContext.createOscillator();
+  const gain = audioCtx.createGain();
+  gain.gain.value = 0.028;
+  const lfo = audioCtx.createOscillator();
   lfo.frequency.value = 0.09;
-  const lfoGain = audioContext.createGain();
-  lfoGain.gain.value = 0.09;
+  const lfoGain = audioCtx.createGain();
+  lfoGain.gain.value = 0.016;
   lfo.connect(lfoGain);
-  lfoGain.connect(swell.gain);
-  source.connect(filter);
-  filter.connect(swell);
-  swell.connect(masterGain);
-  source.start();
+  lfoGain.connect(gain.gain);
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(masterGain);
+  src.start();
   lfo.start();
 }
 
-function tone(freqFrom, freqTo, seconds, type, peak, delay = 0) {
-  if (!audioContext || muted) return;
-  const start = audioContext.currentTime + delay;
-  const osc = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+function tone(freq, dur, type = 'sine', vol = 0.16, slideTo = null, delay = 0) {
+  if (!audioCtx || muted) return;
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freqFrom, start);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(freqTo, 1), start + seconds);
-  gain.gain.setValueAtTime(0, start);
-  gain.gain.linearRampToValueAtTime(peak, start + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+  osc.frequency.setValueAtTime(freq, t0);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
   osc.connect(gain);
   gain.connect(masterGain);
-  osc.start(start);
-  osc.stop(start + seconds + 0.05);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
 }
 
-/** Sinta's cry: two falling chirps, smug as a gull with a key. */
-export function playGull() {
-  tone(1500, 900, 0.16, 'sawtooth', 0.05);
-  tone(1350, 820, 0.2, 'sawtooth', 0.045, 0.17);
-}
-
-/** The bright two-note chime of a thing picked up. */
-export function playChime() {
-  tone(880, 880, 0.14, 'sine', 0.12);
-  tone(1318, 1318, 0.22, 'sine', 0.1, 0.09);
-}
-
-/** A tide stone settling: low, deep, satisfied. */
-export function playStone() {
-  tone(120, 55, 0.4, 'sine', 0.22);
-  tone(240, 110, 0.25, 'triangle', 0.08);
-}
-
-/** The lantern catching: a breath of hiss under a small warm tone. */
-export function playHiss() {
-  if (!audioContext || muted) return;
-  const length = audioContext.sampleRate * 0.5;
-  const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+function noiseBurst(dur, vol, freqFrom, freqTo) {
+  if (!audioCtx || muted) return;
+  const len = Math.floor(audioCtx.sampleRate * dur);
+  const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-  const source = audioContext.createBufferSource();
-  source.buffer = buffer;
-  const filter = audioContext.createBiquadFilter();
-  filter.type = 'highpass';
-  filter.frequency.value = 2400;
-  const gain = audioContext.createGain();
-  gain.gain.value = 0.14;
-  source.connect(filter);
+  for (let i = 0; i < len; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 0.8;
+  const t0 = audioCtx.currentTime;
+  filter.frequency.setValueAtTime(freqFrom, t0);
+  filter.frequency.exponentialRampToValueAtTime(freqTo, t0 + dur);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(vol, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  src.connect(filter);
   filter.connect(gain);
   gain.connect(masterGain);
-  source.start();
-  tone(392, 392, 0.5, 'sine', 0.05, 0.1);
+  src.start();
 }
 
-/** The harbour bell at dawn: three slow strokes as the light blooms. */
-export function playBell() {
-  for (let i = 0; i < 3; i++) {
-    tone(523, 520, 1.4, 'sine', 0.14, i * 0.55);
-    tone(1046, 1040, 0.9, 'sine', 0.05, i * 0.55);
-  }
-}
-
-/** Play a named sound from a puzzle result. */
 export function playSound(name) {
-  if (!name) return;
-  ensureAudio();
-  if (name === 'gull') playGull();
-  else if (name === 'chime') playChime();
-  else if (name === 'stone') playStone();
-  else if (name === 'hiss') playHiss();
-  else if (name === 'bell') playBell();
+  if (!audioCtx || muted) return;
+  switch (name) {
+    case 'pickup':
+      tone(660, 0.12, 'triangle', 0.14, 880);
+      break;
+    case 'talk':
+      tone(440, 0.07, 'sine', 0.07, 470);
+      break;
+    case 'advance':
+      tone(520, 0.05, 'sine', 0.06, 560);
+      break;
+    case 'soft':
+      tone(300, 0.16, 'sine', 0.1, 240);
+      break;
+    case 'chime':
+      tone(784, 0.3, 'sine', 0.14);
+      tone(988, 0.34, 'sine', 0.12, null, 0.09);
+      tone(1175, 0.42, 'sine', 0.1, null, 0.18);
+      break;
+    case 'whoosh':
+      noiseBurst(1.1, 0.3, 300, 1400);
+      tone(98, 0.9, 'sawtooth', 0.05, 130);
+      break;
+    case 'step':
+      noiseBurst(0.05, 0.03, 500, 300);
+      break;
+    default:
+      break;
+  }
 }

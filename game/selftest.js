@@ -1,110 +1,157 @@
-// selftest.js — proof, in the page itself, that Karang Bay can be finished.
+// selftest.js — proof, in the page itself, that the letter can fly.
 //
 // With ?selftest=1 the game plays its own solution through puzzles.interact — the identical
-// function a player's clicks call — and writes each step's verdict into the DOM. It also checks
-// the gentle failure paths: a locked drawer stays locked, a wrong stone resets, the mural is
-// dark without a lit lantern. The last word is PASS only when the Great Lantern burns.
+// function a player's clicks call — twice: once down the ghost's kind road, once down his
+// blunt road with the spectacles errand. It also checks the gentle failure paths: wrong
+// pigeonholes, ribbons read out of turn, a burner struck before its time. The last word is
+// PASS only when the balloon has launched on both roads.
 
-import { createGameState, examineItem, hasItem, interact } from './puzzles.js';
+import { answerChoice, combineItems, createGameState, examineItem, hasItem, interact } from './puzzles.js';
 
-/** Run the full solution; returns the report lines and whether every check held. */
+function playThrough(check, tone) {
+  const state = createGameState();
+  const tag = tone === 'kind' ? 'kind road' : 'blunt road';
+
+  check(`${tag}: starts on the cliff with the child's letter and stamp`,
+    state.scene === 'cliff' && hasItem(state, 'childLetter') && hasItem(state, 'brassStamp'));
+
+  // Tomas briefs her and keeps his flint until the ghost is sorted.
+  const talk = interact(state, 'tomas');
+  check(`${tag}: Tomas explains oil, wick, wind and keeps his flint`,
+    state.flags.metTomas && talk.choices.length >= 2 && !hasItem(state, 'flint'));
+  answerChoice(state, 'wind');
+  check(`${tag}: Tomas teaches the ribbon order`, state.flags.metTomas);
+
+  interact(state, 'signpost');
+  check(`${tag}: signpost teaches the glyphs`, state.flags.readSignpost);
+
+  interact(state, 'cart');
+  check(`${tag}: cart gives parcel and string`, hasItem(state, 'parcel') && hasItem(state, 'parcelString'));
+
+  // The ghost waits for his letter; wax is not on offer yet.
+  interact(state, 'officeDoor');
+  check(`${tag}: enters the sorting room`, state.scene === 'sorting');
+  const ghostEarly = interact(state, 'ghost');
+  check(`${tag}: ghost asks for his letter first`, ghostEarly.choices.length === 0 && !state.flags.waxReceived);
+
+  interact(state, 'chart');
+  check(`${tag}: chart teaches the four roads`, state.flags.readChart);
+
+  // A wrong hole corrects gently and keeps the letter in hand.
+  interact(state, 'letterWave');
+  const wrong = interact(state, 'holeMoon');
+  check(`${tag}: wrong pigeonhole corrects without a dead end`,
+    !state.placed.wave && state.heldLetter === 'wave'
+    && wrong.lines.some((l) => l.text.includes('Wave holes')));
+  interact(state, 'holeWave');
+  check(`${tag}: wave letter sorted`, state.placed.wave && state.heldLetter === null);
+
+  interact(state, 'letterMoon');
+  interact(state, 'holeMoon');
+  interact(state, 'letterStar');
+  interact(state, 'holeStar');
+  check(`${tag}: all three letters sorted, ghost ready to talk`,
+    state.flags.sortedAll && state.flags.ghostStage === 'choice1');
+
+  // The ghost's turning point: tone decides the road, both reach the wax.
+  const ghostTalk = interact(state, 'ghost');
+  check(`${tag}: ghost offers the tone choice`, ghostTalk.choices.length === 2);
+  if (tone === 'kind') {
+    answerChoice(state, 'kind');
+    check(`${tag}: kindness earns the wax at once`, state.flags.waxReceived && hasItem(state, 'waxStick'));
+    answerChoice(state, 'askLetter');
+    check(`${tag}: asking about his letter earns the blessing`, state.flags.ghostBlessing);
+  } else {
+    answerChoice(state, 'blunt');
+    check(`${tag}: bluntness sends Wren after the spectacles`,
+      state.flags.ghostStage === 'needsSpecs' && !state.flags.waxReceived);
+    interact(state, 'catSorting');
+    check(`${tag}: Postmark reveals the spectacles`, state.flags.specsFound && hasItem(state, 'spectacles'));
+    interact(state, 'ghost', 'spectacles');
+    check(`${tag}: spectacles returned, wax earned`, state.flags.waxReceived && hasItem(state, 'waxStick') && !hasItem(state, 'spectacles'));
+    answerChoice(state, 'farewell');
+    check(`${tag}: farewell settles the ghost`, state.flags.ghostStage === 'settled');
+  }
+
+  // Combination one: wax and stamp seal the child's letter.
+  combineItems(state, 'waxStick', 'childLetter');
+  check(`${tag}: wax and stamp seal the letter`,
+    state.flags.sealed && hasItem(state, 'sealedLetter') && !hasItem(state, 'childLetter'));
+  check(`${tag}: sealed letter examine knows its seal`,
+    examineItem(state, 'sealedLetter').lines[0].text.includes('red wax'));
+
+  // Combination two: string ties the parcel.
+  combineItems(state, 'parcelString', 'parcel');
+  check(`${tag}: string ties the parcel`, state.flags.tied && hasItem(state, 'tiedParcel'));
+
+  interact(state, 'shelf');
+  check(`${tag}: shelf gives the oil can`, hasItem(state, 'oilCan'));
+
+  // Tomas pays his bargain now that the ghost is sorted.
+  interact(state, 'sortingExit');
+  interact(state, 'tomas');
+  check(`${tag}: Tomas hands over the flint`, state.flags.flintGiven && hasItem(state, 'flint'));
+
+  interact(state, 'dockPath');
+  check(`${tag}: reaches the balloon dock`, state.scene === 'dock');
+  interact(state, 'crate');
+  check(`${tag}: crate gives the cotton wick`, hasItem(state, 'cottonWick'));
+
+  // The burner refuses to be struck before its time.
+  interact(state, 'burner', 'flint');
+  check(`${tag}: burner will not strike dry`, !state.flags.burnerLit);
+  interact(state, 'burner', 'cottonWick');
+  check(`${tag}: wick waits for oil`, !state.flags.burnerWick);
+  interact(state, 'burner', 'oilCan');
+  check(`${tag}: oil fills the burner`, state.flags.burnerOil);
+  interact(state, 'burner', 'cottonWick');
+  check(`${tag}: wick trims in after oil`, state.flags.burnerWick);
+  interact(state, 'burner', 'flint');
+  check(`${tag}: flint wakes the burner`, state.flags.burnerLit);
+
+  // Ribbons out of turn reset gently; in turn they give the wind's permission.
+  interact(state, 'ribbonRed');
+  check(`${tag}: red before gold resets the reading`, state.windProgress === 0 && !state.flags.windRead);
+  interact(state, 'ribbonGold');
+  interact(state, 'ribbonTeal');
+  check(`${tag}: teal before red resets the reading`, state.windProgress === 0);
+  interact(state, 'ribbonGold');
+  interact(state, 'ribbonRed');
+  interact(state, 'ribbonTeal');
+  check(`${tag}: gold, red, teal reads the wind`, state.flags.windRead);
+
+  const launch = interact(state, 'basket');
+  check(`${tag}: the balloon launches into the dawn`,
+    state.flags.launched && state.scene === 'ending' && launch.launched === true);
+  const dawn = interact(state, 'dawnSky');
+  check(`${tag}: dawn shows the ending`, dawn.showEnding === true);
+  check(`${tag}: steps were counted`, state.steps > 10);
+  return state;
+}
+
+/** Run both roads to the dawn; returns the report lines and whether every check held. */
 export function runSelftest() {
   const lines = [];
   let allOk = true;
+  let count = 0;
   const check = (label, condition) => {
+    count += 1;
     lines.push(`${condition ? 'ok' : 'FAIL'} - ${label}`);
     if (!condition) allOk = false;
   };
 
-  const state = createGameState();
-  check('starts on the dock with an unlit lantern', state.scene === 'dock' && hasItem(state, 'lantern'));
+  playThrough(check, 'kind');
+  playThrough(check, 'blunt');
 
-  // The drawer is locked before Sinta is fed — no shortcut through the workshop.
-  interact(state, 'workshopDoor');
-  interact(state, 'drawer');
-  check('drawer stays locked without the brass key', !state.flags.drawerOpen);
-  interact(state, 'exitDoor');
-
-  // The cave mural is unreadable in the dark.
-  interact(state, 'cavePath');
-  interact(state, 'mural');
-  check('mural is unreadable without a lit lantern', !state.flags.readMural);
-  interact(state, 'stoneWave');
-  check('stones do not advance before the mural is read', state.stoneProgress === 0);
-  interact(state, 'caveExit');
-
-  // Bram tells the story: oil in the water, key with Sinta.
-  const talk = interact(state, 'bram');
-  check('Bram explains the oil and the key', state.flags.metBram && talk.choices.length >= 2);
-
-  // The tide board scratches the mural's three glyphs — a second witness, read early.
-  const board = interact(state, 'tideboard');
-  check('tide board teaches the three glyphs', state.flags.readBoard
-    && board.lines.some((l) => l.text.includes('glyphs')));
-
-  interact(state, 'crate');
-  check('crate gives the brass hook', hasItem(state, 'hook'));
-  const crateAgain = interact(state, 'crate');
-  check('crate lore rewards a second search', crateAgain.lines.some((l) => l.text.includes('tally')));
-  interact(state, 'barrel');
-  check('barrel gives a dried fish', hasItem(state, 'fish'));
-
-  interact(state, 'waterOil');
-  check('hook retrieves the oil can from the water', hasItem(state, 'oil') && state.flags.oilRetrieved);
-  check('hook examine remembers the rescue', examineItem(state, 'hook').lines[0].text.includes('oil can'));
-
-  // Sinta's bargain is two-step: she inspects the fish before she will trade.
-  interact(state, 'sinta');
-  check('Sinta inspects the fish before trading', state.flags.sintaBargain && hasItem(state, 'fish') && !hasItem(state, 'key'));
-  check('fish examine knows the bargain', examineItem(state, 'fish').lines[0].text.includes('inspected'));
-
-  interact(state, 'sinta', 'fish');
-  check('fish trades for the brass key', hasItem(state, 'key') && state.flags.sintaFed && !hasItem(state, 'fish'));
-
-  interact(state, 'workshopDoor');
-  interact(state, 'drawer', 'key');
-  check('key opens the drawer and yields the wick', state.flags.drawerOpen && hasItem(state, 'wick'));
-  interact(state, 'shelf');
-  check('shelf gives the matchbox', hasItem(state, 'matches'));
-  interact(state, 'workbench');
-  check('oil, wick and match light Mira\u2019s lantern', state.flags.lanternLit && hasItem(state, 'litLantern'));
-
-  interact(state, 'exitDoor');
-  interact(state, 'cavePath');
-  const mural = interact(state, 'mural');
-  check('lit lantern makes the mural readable', state.flags.readMural);
-  check('mural answers the tide board', mural.lines.some((l) => l.text.includes('board')));
-  const muralAgain = interact(state, 'mural');
-  check('second mural reading finds the first keeper', muralAgain.lines.some((l) => l.text.includes('first keeper')));
-
-  // A wrong stone resets gently, then the mural's order opens the gate.
-  interact(state, 'stoneMoon');
-  check('wrong stone order resets progress', state.stoneProgress === 0 && !state.flags.gateOpen);
-  interact(state, 'stoneWave');
-  interact(state, 'stoneMoon');
-  check('wave then moon advances to 2 of 3', state.stoneProgress === 2);
-  interact(state, 'stoneShell');
-  check('shell completes the order and opens the gate', state.flags.gateOpen);
-
-  const finale = interact(state, 'bigLantern');
-  check('the Great Lantern lights and finishes the evening', state.flags.bigLit && state.flags.finished && finale.finished);
-  check('ending remembers the fish, the hook and the mural',
-    finale.lines.some((l) => l.text.includes('dried fish'))
-    && finale.lines.some((l) => l.text.includes('hooked'))
-    && finale.lines.some((l) => l.text.includes('wave, moon, shell')));
-  check('ending remembers the tide board', finale.lines.some((l) => l.text.includes('tide board')));
-  check('steps were counted', state.steps > 10);
-
-  lines.push(allOk ? 'PASS' : 'FAIL');
-  return { lines, passed: allOk };
+  lines.push(allOk ? `PASS - ${count} assertions, both roads reach the dawn` : `FAIL - ${count} assertions run`);
+  return { lines, ok: allOk, count };
 }
 
-/** Show the selftest report in the page (headless runs read it from the DOM). */
+/** Render the selftest report into the page for headless reading. */
 export function showSelftest() {
-  const output = document.getElementById('selftest-output');
-  const report = runSelftest();
-  output.hidden = false;
-  output.textContent = ['The Lantern Keeper of Karang Bay — selftest', ...report.lines].join('\n');
-  document.title = report.passed ? 'SELFTEST PASS' : 'SELFTEST FAIL';
-  return report;
+  const { lines, ok } = runSelftest();
+  const out = document.getElementById('selftest-output');
+  out.hidden = false;
+  out.textContent = lines.join('\n');
+  document.title = ok ? 'SELFTEST PASS' : 'SELFTEST FAIL';
 }

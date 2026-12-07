@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Lantern Keeper of Karang Bay</title>
+<title>The Post Office at the End of the World</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,8 +11,8 @@
   <canvas id="scene" width="1280" height="720"></canvas>
 
   <div id="hud">
-    <div id="hud-title">The Lantern Keeper of Karang Bay</div>
-    <div id="hud-objective">Objective: light the Great Lantern before dawn.</div>
+    <div id="hud-title">The Post Office at the End of the World</div>
+    <div id="hud-objective">Objective: talk to Old Tomas about the grounded balloon.</div>
     <div id="hud-buttons">
       <button id="btn-hint" type="button">Hint (H)</button>
       <button id="btn-mute" type="button">Sound: on (M)</button>
@@ -23,30 +23,30 @@
   <div id="chip" hidden></div>
 
   <div id="dialogue" hidden>
-    <div id="dialogue-speaker">Mira</div>
+    <div id="dialogue-speaker">Wren</div>
     <div id="dialogue-text"></div>
     <div id="dialogue-choices"></div>
     <div id="dialogue-next">Click or press Enter ▸</div>
   </div>
 
   <div id="inventory">
-    <div id="inventory-label">Mira's satchel — click an item, then click where to use it. Click it again to examine.</div>
+    <div id="inventory-label">Wren's satchel — click an item, then click where to use it. Click it again to examine.</div>
     <div id="inventory-slots"></div>
   </div>
 
   <div id="title-overlay">
     <div id="title-card">
-      <h1>The Lantern Keeper of Karang Bay</h1>
-      <p class="title-story">Dusk is falling on Karang Bay and the Great Lantern has gone dark — yet a ship is due at dawn. Mira, the lantern keeper's apprentice, must relight it before the tide turns. Old Bram the fisherman knows what went wrong, and Sinta the harbour gull knows where the shiny things went.</p>
-      <p class="title-how">How to play: click the ground to walk, click people and things to act. Click an item in the satchel to pick it up, then click where to use it; click the item again to examine it. Keys: ← → or A/D walk, E interacts with the nearest thing, 1–7 pick an item, Esc cancels, H asks Mira for a hint, M mutes.</p>
+      <h1>The Post Office at the End of the World</h1>
+      <p class="title-story">On a cliff at the edge of the map stands the last post office, delivering letters across a sea of clouds by mail balloon. Tonight the balloon is grounded, the burner cold — and one letter, addressed in a child's hand to someone across the clouds, must fly before dawn. You are Wren, the young postmistress. Old Tomas knows the winds, a ghost customer waits at the counter, and Postmark the cat knows where everything small and shiny has rolled.</p>
+      <p class="title-how">How to play: click the ground to walk, click people and things to act. Click a satchel item to pick it up, then click where to use it; click another item to combine them, or the same item again to examine it. Keys: ← → or A/D walk, E interacts with the nearest thing, 1–8 pick an item, Esc cancels, H asks Wren for a hint, M mutes.</p>
       <p class="title-begin">Click to begin</p>
     </div>
   </div>
 
   <div id="ending-overlay" hidden>
     <div id="ending-card">
-      <h2>The light holds.</h2>
-      <p id="ending-text">Dawn breaks over Karang Bay, and the ship finds its way home.</p>
+      <h2>The letter is flying.</h2>
+      <p id="ending-text">Dawn breaks over the cloud-sea, and somewhere across it a child watches a balloon come home.</p>
       <p id="ending-steps"></p>
       <button id="btn-again" type="button">Play again</button>
     </div>
